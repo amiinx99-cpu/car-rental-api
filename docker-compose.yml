@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: car-rental-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: CarRentalDB
+      POSTGRES_USER: carrental
+      POSTGRES_PASSWORD: carrental123
+    ports:
+      - "5433:5432"
+    volumes:
+      - car-rental-pgdata:/var/lib/postgresql/data
+      - ./init-db:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U carrental -d CarRentalDB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: car-rental-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@carrental.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "5051:80"
+    depends_on:
+      - postgres
+    volumes:
+      - car-rental-pgadmin-data:/var/lib/pgadmin
+
+volumes:
+  car-rental-pgdata:
+  car-rental-pgadmin-data:
